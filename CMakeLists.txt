@@ -50,7 +50,7 @@ add_subdirectory(stage1_cpu)
 # 阶段2-4：需要 CUDA
 if(CUDA_AVAILABLE)
     add_subdirectory(stage2_gpu_basic)
-    # add_subdirectory(stage3_cuda_graph)
+    add_subdirectory(stage3_cuda_graph)
     # add_subdirectory(stage4_conditional_graph)
 endif()
 

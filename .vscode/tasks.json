@@ -57,12 +57,27 @@
                 "stage2_gpu_basic",
                 "-j"
             ],
+            "group": "build",
+            "problemMatcher": "$gcc",
+            "detail": "构建 stage2_gpu_basic 目标"
+        },
+        {
+            "label": "Build stage3_cuda_graph",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build",
+                "--target",
+                "stage3_cuda_graph",
+                "-j"
+            ],
             "group": {
                 "kind": "build",
                 "isDefault": true
             },
             "problemMatcher": "$gcc",
-            "detail": "构建 stage2_gpu_basic 目标"
+            "detail": "构建 stage3_cuda_graph 目标"
         },
         {
             "label": "Build All",

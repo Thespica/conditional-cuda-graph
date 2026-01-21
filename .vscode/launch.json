@@ -20,6 +20,15 @@
             "preLaunchTask": "Build stage2_gpu_basic"
         },
         {
+            "name": "Run stage3_cuda_graph",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/stage3_cuda_graph/stage3_cuda_graph",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build stage3_cuda_graph"
+        },
+        {
             "name": "Debug stage1_cpu",
             "type": "lldb",
             "request": "launch",
@@ -38,6 +47,16 @@
             "cwd": "${workspaceFolder}",
             "stopOnEntry": true,
             "preLaunchTask": "Build stage2_gpu_basic"
+        },
+        {
+            "name": "Debug stage3_cuda_graph",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/stage3_cuda_graph/stage3_cuda_graph",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "stopOnEntry": true,
+            "preLaunchTask": "Build stage3_cuda_graph"
         }
     ]
 }
