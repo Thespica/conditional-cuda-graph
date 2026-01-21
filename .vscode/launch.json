@@ -1,0 +1,43 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run stage1_cpu",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/stage1_cpu/stage1_cpu",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build stage1_cpu"
+        },
+        {
+            "name": "Run stage2_gpu_basic",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/stage2_gpu_basic/stage2_gpu_basic",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build stage2_gpu_basic"
+        },
+        {
+            "name": "Debug stage1_cpu",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/stage1_cpu/stage1_cpu",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "stopOnEntry": true,
+            "preLaunchTask": "Build stage1_cpu"
+        },
+        {
+            "name": "Debug stage2_gpu_basic",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/stage2_gpu_basic/stage2_gpu_basic",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "stopOnEntry": true,
+            "preLaunchTask": "Build stage2_gpu_basic"
+        }
+    ]
+}
