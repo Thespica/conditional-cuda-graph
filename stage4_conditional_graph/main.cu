@@ -22,6 +22,7 @@
 #include <iostream>
 #include <vector>
 
+#include "../common/nvtx_helper.h"
 #include "../common/timer.h"
 #include "../common/utils.h"
 
@@ -302,6 +303,7 @@ int main() {
   CUDA_CHECK(cudaGraphCreate(&graph, 0));
 
   {
+    NVTX_RANGE_COLOR("Graph Construction", NvtxColor::Orange);
     ScopedTimer timer("Graph Construction");
 
     // 创建条件句柄
@@ -479,8 +481,11 @@ int main() {
   total_timer.start();
 
   // 🎉 整个迭代过程只需这一次 launch！
-  CUDA_CHECK(cudaGraphLaunch(graphExec, stream));
-  CUDA_CHECK(cudaStreamSynchronize(stream));
+  {
+    NVTX_RANGE_COLOR("Single Graph Launch (All Iterations)", NvtxColor::Green);
+    CUDA_CHECK(cudaGraphLaunch(graphExec, stream));
+    CUDA_CHECK(cudaStreamSynchronize(stream));
+  }
 
   total_timer.stop();
 

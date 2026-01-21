@@ -18,6 +18,7 @@
 #include <iostream>
 #include <vector>
 
+#include "../common/nvtx_helper.h"
 #include "../common/timer.h"
 #include "../common/utils.h"
 
@@ -172,6 +173,7 @@ int main() {
   std::cout << "Initializing host vector...\n";
   std::vector<float> h_V;
   {
+    NVTX_RANGE_COLOR("Host Init", NvtxColor::Blue);
     ScopedTimer timer("Host Init");
     init_vector(h_V, N, INIT_MIN, INIT_MAX);
   }
@@ -220,23 +222,32 @@ int main() {
   int h_has_overflow = 0;
 
   // 先计算初始 sum
-  reset_kernel<<<1, 1>>>(d_sum);
-  reduce_sum_kernel<<<numBlocks, BLOCK_SIZE>>>(d_V, N, d_sum);
-  CUDA_CHECK(cudaMemcpy(&h_sum, d_sum, sizeof(float), cudaMemcpyDeviceToHost));
+  {
+    NVTX_RANGE_COLOR("Initial Reduce", NvtxColor::Cyan);
+    reset_kernel<<<1, 1>>>(d_sum);
+    reduce_sum_kernel<<<numBlocks, BLOCK_SIZE>>>(d_V, N, d_sum);
+    CUDA_CHECK(
+        cudaMemcpy(&h_sum, d_sum, sizeof(float), cudaMemcpyDeviceToHost));
+  }
 
   // WHILE 循环：迭代直到收敛（Host 端控制）
+  nvtxRangePushColor("Iteration Loop", NvtxColor::Green);
   while (h_sum >= EPSILON) {
     iteration++;
 
     // Step 1: 检查是否有超限元素
-    reset_int_kernel<<<1, 1>>>(d_has_overflow);
-    check_bounds_kernel<<<numBlocks, BLOCK_SIZE>>>(d_V, N, MAX_VAL,
-                                                   d_has_overflow);
-    CUDA_CHECK(cudaMemcpy(&h_has_overflow, d_has_overflow, sizeof(int),
-                          cudaMemcpyDeviceToHost));
+    {
+      NVTX_RANGE_COLOR("Check Bounds", NvtxColor::Yellow);
+      reset_int_kernel<<<1, 1>>>(d_has_overflow);
+      check_bounds_kernel<<<numBlocks, BLOCK_SIZE>>>(d_V, N, MAX_VAL,
+                                                     d_has_overflow);
+      CUDA_CHECK(cudaMemcpy(&h_has_overflow, d_has_overflow, sizeof(int),
+                            cudaMemcpyDeviceToHost));
+    }
 
     // IF 分支：Host 端决定是否裁剪（Host 端控制）
     if (h_has_overflow) {
+      NVTX_RANGE_COLOR("Clamp", NvtxColor::Red);
       clamp_kernel<<<numBlocks, BLOCK_SIZE>>>(d_V, N, MAX_VAL);
       clamp_count++;
 
@@ -252,13 +263,19 @@ int main() {
     }
 
     // Step 2: 缩放操作
-    halve_kernel<<<numBlocks, BLOCK_SIZE>>>(d_V, N);
+    {
+      NVTX_RANGE_COLOR("Halve", NvtxColor::Purple);
+      halve_kernel<<<numBlocks, BLOCK_SIZE>>>(d_V, N);
+    }
 
     // Step 3: 计算新的 sum
-    reset_kernel<<<1, 1>>>(d_sum);
-    reduce_sum_kernel<<<numBlocks, BLOCK_SIZE>>>(d_V, N, d_sum);
-    CUDA_CHECK(
-        cudaMemcpy(&h_sum, d_sum, sizeof(float), cudaMemcpyDeviceToHost));
+    {
+      NVTX_RANGE_COLOR("Reduce Sum", NvtxColor::Cyan);
+      reset_kernel<<<1, 1>>>(d_sum);
+      reduce_sum_kernel<<<numBlocks, BLOCK_SIZE>>>(d_V, N, d_sum);
+      CUDA_CHECK(
+          cudaMemcpy(&h_sum, d_sum, sizeof(float), cudaMemcpyDeviceToHost));
+    }
 
     // 打印进度
     if (iteration <= 5 || iteration % 10 == 0) {
@@ -266,6 +283,7 @@ int main() {
                 << h_sum << "\n";
     }
   }
+  nvtxRangePop(); // End Iteration Loop
 
   total_timer.stop();
 

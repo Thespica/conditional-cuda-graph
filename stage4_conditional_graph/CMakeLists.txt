@@ -32,5 +32,10 @@ target_compile_options(stage4_conditional_graph PRIVATE
     >
 )
 
-# 链接 cudadevrt（Device Runtime，cudaGraphSetConditional 需要）
-target_link_libraries(stage4_conditional_graph PRIVATE cudadevrt)
+# 链接 cudadevrt 和 NVTX
+find_library(NVTX_LIBRARY nvToolsExt HINTS ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES}/../lib64)
+if(NVTX_LIBRARY)
+    target_link_libraries(stage4_conditional_graph PRIVATE cudadevrt ${NVTX_LIBRARY})
+else()
+    target_link_libraries(stage4_conditional_graph PRIVATE cudadevrt)
+endif()

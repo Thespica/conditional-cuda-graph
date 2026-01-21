@@ -19,6 +19,7 @@
 #include <iostream>
 #include <vector>
 
+#include "../common/nvtx_helper.h"
 #include "../common/timer.h"
 #include "../common/utils.h"
 
@@ -342,6 +343,7 @@ int main() {
   cudaGraphExec_t graphHalveReduce;
 
   {
+    NVTX_RANGE_COLOR("Graph Creation", NvtxColor::Orange);
     ScopedTimer timer("Graph Creation");
 
     // Graph 1: 仅检查边界
@@ -380,18 +382,23 @@ int main() {
   CUDA_CHECK(cudaMemcpy(&h_sum, d_sum, sizeof(float), cudaMemcpyDeviceToHost));
 
   // WHILE 循环：迭代直到收敛（Host 端控制）
+  nvtxRangePushColor("Iteration Loop", NvtxColor::Green);
   while (h_sum >= EPSILON) {
     iteration++;
 
     // Step 1: 使用 Graph 检查边界
-    CUDA_CHECK(cudaGraphLaunch(graphCheckBounds, stream));
-    CUDA_CHECK(cudaStreamSynchronize(stream));
-    CUDA_CHECK(cudaMemcpy(&h_has_overflow, d_has_overflow, sizeof(int),
-                          cudaMemcpyDeviceToHost));
+    {
+      NVTX_RANGE_COLOR("Check Bounds Graph", NvtxColor::Yellow);
+      CUDA_CHECK(cudaGraphLaunch(graphCheckBounds, stream));
+      CUDA_CHECK(cudaStreamSynchronize(stream));
+      CUDA_CHECK(cudaMemcpy(&h_has_overflow, d_has_overflow, sizeof(int),
+                            cudaMemcpyDeviceToHost));
+    }
 
     // IF 分支：Host 端决定使用哪个 Graph
     if (h_has_overflow) {
       // 使用包含 clamp 的 Graph
+      NVTX_RANGE_COLOR("Graph A (Clamp+Halve+Reduce)", NvtxColor::Red);
       CUDA_CHECK(cudaGraphLaunch(graphClampHalveReduce, stream));
       clamp_count++;
 
@@ -401,6 +408,7 @@ int main() {
       }
     } else {
       // 使用不含 clamp 的 Graph
+      NVTX_RANGE_COLOR("Graph B (Halve+Reduce)", NvtxColor::Purple);
       CUDA_CHECK(cudaGraphLaunch(graphHalveReduce, stream));
 
       if (iteration <= 5 || iteration % 10 == 0) {
@@ -410,9 +418,12 @@ int main() {
     }
 
     // 同步并获取 sum
-    CUDA_CHECK(cudaStreamSynchronize(stream));
-    CUDA_CHECK(
-        cudaMemcpy(&h_sum, d_sum, sizeof(float), cudaMemcpyDeviceToHost));
+    {
+      NVTX_RANGE_COLOR("Sync & Read Sum", NvtxColor::Cyan);
+      CUDA_CHECK(cudaStreamSynchronize(stream));
+      CUDA_CHECK(
+          cudaMemcpy(&h_sum, d_sum, sizeof(float), cudaMemcpyDeviceToHost));
+    }
 
     // 打印进度
     if (iteration <= 5 || iteration % 10 == 0) {
@@ -420,6 +431,7 @@ int main() {
                 << h_sum << "\n";
     }
   }
+  nvtxRangePop(); // End Iteration Loop
 
   total_timer.stop();
 

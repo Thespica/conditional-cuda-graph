@@ -29,3 +29,9 @@ target_compile_options(stage3_cuda_graph PRIVATE
         $<$<CONFIG:Debug>:-G -g>
     >
 )
+
+# 链接 NVTX 库
+find_library(NVTX_LIBRARY nvToolsExt HINTS ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES}/../lib64)
+if(NVTX_LIBRARY)
+    target_link_libraries(stage3_cuda_graph PRIVATE ${NVTX_LIBRARY})
+endif()

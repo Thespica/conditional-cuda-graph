@@ -29,3 +29,10 @@ target_compile_options(stage2_gpu_basic PRIVATE
         $<$<CONFIG:Debug>:-G -g>
     >
 )
+
+# 链接 NVTX 库 (CUDA 10/11 需要链接 libnvToolsExt，CUDA 12+ 是 header-only)
+find_library(NVTX_LIBRARY nvToolsExt HINTS ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES}/../lib64)
+if(NVTX_LIBRARY)
+    target_link_libraries(stage2_gpu_basic PRIVATE ${NVTX_LIBRARY})
+endif()
+# NVTX3 在 CUDA 12+ 是 header-only，不需要额外链接
