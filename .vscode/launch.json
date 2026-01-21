@@ -29,6 +29,15 @@
             "preLaunchTask": "Build stage3_cuda_graph"
         },
         {
+            "name": "Run stage4_conditional_graph",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/stage4_conditional_graph/stage4_conditional_graph",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build stage4_conditional_graph"
+        },
+        {
             "name": "Debug stage1_cpu",
             "type": "lldb",
             "request": "launch",
@@ -57,6 +66,16 @@
             "cwd": "${workspaceFolder}",
             "stopOnEntry": true,
             "preLaunchTask": "Build stage3_cuda_graph"
+        },
+        {
+            "name": "Debug stage4_conditional_graph",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/stage4_conditional_graph/stage4_conditional_graph",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "stopOnEntry": true,
+            "preLaunchTask": "Build stage4_conditional_graph"
         }
     ]
 }

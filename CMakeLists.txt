@@ -51,7 +51,7 @@ add_subdirectory(stage1_cpu)
 if(CUDA_AVAILABLE)
     add_subdirectory(stage2_gpu_basic)
     add_subdirectory(stage3_cuda_graph)
-    # add_subdirectory(stage4_conditional_graph)
+    add_subdirectory(stage4_conditional_graph)
 endif()
 
 # ============================================================================

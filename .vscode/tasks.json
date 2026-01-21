@@ -72,12 +72,27 @@
                 "stage3_cuda_graph",
                 "-j"
             ],
+            "group": "build",
+            "problemMatcher": "$gcc",
+            "detail": "构建 stage3_cuda_graph 目标"
+        },
+        {
+            "label": "Build stage4_conditional_graph",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build",
+                "--target",
+                "stage4_conditional_graph",
+                "-j"
+            ],
             "group": {
                 "kind": "build",
                 "isDefault": true
             },
             "problemMatcher": "$gcc",
-            "detail": "构建 stage3_cuda_graph 目标"
+            "detail": "构建 stage4_conditional_graph 目标"
         },
         {
             "label": "Build All",
